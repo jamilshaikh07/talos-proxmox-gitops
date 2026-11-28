@@ -22,6 +22,12 @@ spec:
       routes:
         - matchers: ['alertname=~"Watchdog|InfoInhibitor"']
           receiver: "null"
+        # Stack self-monitoring and error-budget alerts that are noisy on this small homelab; the useful
+        # signals are in gitops/manifests/homelab-alerts/homelab-alerts.yaml. Remove a name to hear about it.
+        - matchers: ['alertname=~"LogErrors|TooManyLogs|RowsRejectedOnIngestion|NodeClockNotSynchronising|AlertmanagerErrors|KubeAPIErrorBudgetBurn|TooManyScrapeErrors"']
+          receiver: "null"
+        - matchers: ['alertname="KubeJobFailed"', 'namespace="trivy-system"']
+          receiver: "null"
         - matchers: ['severity="critical"']
           receiver: mattermost
           repeat_interval: 4h
