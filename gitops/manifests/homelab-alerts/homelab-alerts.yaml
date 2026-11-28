@@ -1,0 +1,80 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: homelab-alerts
+  namespace: monitoring
+spec:
+  groups:
+    - name: homelab.nodes
+      rules:
+        - alert: NodeNotReady
+          expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+          for: 3m
+          labels: { severity: critical }
+          annotations: { summary: "Node {{ $labels.node }} is not Ready" }
+        - alert: NodeDiskLow
+          expr: 100 * node_filesystem_avail_bytes{fstype=~"xfs|ext4",mountpoint="/var"} / node_filesystem_size_bytes{fstype=~"xfs|ext4",mountpoint="/var"} < 15
+          for: 10m
+          labels: { severity: warning }
+          annotations: { summary: "Node {{ $labels.instance }} has under 15% disk free on /var ({{ $value | printf \"%.0f\" }}%)" }
+        - alert: NodeMemoryLow
+          expr: 100 * node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 8
+          for: 10m
+          labels: { severity: warning }
+          annotations: { summary: "Node {{ $labels.instance }} has under 8% memory available ({{ $value | printf \"%.0f\" }}%)" }
+        - alert: NodeCPUHigh
+          expr: 100 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100 > 90
+          for: 15m
+          labels: { severity: warning }
+          annotations: { summary: "Node {{ $labels.instance }} CPU above 90% for 15 minutes" }
+    - name: homelab.workloads
+      rules:
+        - alert: PodCrashLooping
+          expr: increase(kube_pod_container_status_restarts_total{namespace!="trivy-system"}[15m]) > 3
+          for: 5m
+          labels: { severity: warning }
+          annotations: { summary: "{{ $labels.namespace }}/{{ $labels.pod }} restarted {{ $value | printf \"%.0f\" }} times in 15 minutes" }
+        - alert: PodStuckPending
+          expr: kube_pod_status_phase{phase="Pending",namespace!="trivy-system"} == 1
+          for: 15m
+          labels: { severity: warning }
+          annotations: { summary: "{{ $labels.namespace }}/{{ $labels.pod }} has been Pending for 15 minutes" }
+    - name: homelab.traffic
+      rules:
+        - alert: SiteHigh5xxRate
+          expr: |
+            sum by (router) (rate(traefik_router_requests_total{code=~"5..",router!~".*@internal"}[5m]))
+              / sum by (router) (rate(traefik_router_requests_total{router!~".*@internal"}[5m])) > 0.05
+            and sum by (router) (rate(traefik_router_requests_total{router!~".*@internal"}[5m])) > 0.2
+          for: 5m
+          labels: { severity: warning }
+          annotations: { summary: "Over 5% of requests on route {{ $labels.router }} are failing with 5xx ({{ $value | humanizePercentage }})" }
+        - alert: HighLatencyP95
+          expr: histogram_quantile(0.95, sum by (le) (rate(traefik_router_request_duration_seconds_bucket{router!~".*@internal"}[5m]))) > 2
+          for: 10m
+          labels: { severity: warning }
+          annotations: { summary: "p95 latency across all sites is above 2 seconds ({{ $value | printf \"%.1f\" }} s)" }
+        - alert: TrafficSpike
+          expr: |
+            sum(rate(traefik_entrypoint_requests_total[5m])) > 20
+            and sum(rate(traefik_entrypoint_requests_total[5m])) > 3 * avg_over_time(sum(rate(traefik_entrypoint_requests_total[5m]))[1d:5m])
+          for: 10m
+          labels: { severity: warning }
+          annotations: { summary: "Traffic is more than 3x its daily average ({{ $value | printf \"%.0f\" }} req/s) - a spike, a campaign or a load test" }
+        - alert: RateLimitingActive
+          expr: sum(rate(traefik_entrypoint_requests_total{code="429"}[5m])) > 2
+          for: 5m
+          labels: { severity: warning }
+          annotations: { summary: "Clients are being rate limited ({{ $value | printf \"%.1f\" }} req/s of 429s) - abuse or a load test" }
+        - alert: SensitivePathProbing
+          expr: sum(increase(traefik_entrypoint_requests_total{code="418"}[10m])) > 20
+          for: 1m
+          labels: { severity: warning }
+          annotations: { summary: "Someone is probing for /.git, /.env or Dockerfile ({{ $value | printf \"%.0f\" }} blocked requests in 10 minutes)" }
+    - name: homelab.monitoring
+      rules:
+        - alert: CloudflareExporterStale
+          expr: time() - cf_exporter_last_success_timestamp_seconds > 7200
+          for: 10m
+          labels: { severity: warning }
+          annotations: { summary: "Cloudflare analytics have not refreshed for over 2 hours" }

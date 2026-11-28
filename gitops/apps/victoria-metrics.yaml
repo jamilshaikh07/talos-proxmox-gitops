@@ -56,13 +56,68 @@ spec:
                 regex: "container_blkio_device_usage_total|container_tasks_state|container_memory_failures_total|container_fs_reads_bytes_total|container_fs_writes_bytes_total|container_fs_reads_total|container_fs_writes_total"
                 action: drop
 
-        # Alertmanager - disabled for now
+        # Alertmanager -> Mattermost (Slack-compatible incoming webhook). The webhook URL is an imperative
+        # secret (`alertmanager-mattermost`, key `url`) mounted into the pod, never stored in git.
         alertmanager:
-          enabled: false
+          enabled: true
+          spec:
+            secrets:
+              - alertmanager-mattermost
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+          config:
+            route:
+              receiver: mattermost
+              group_by: [alertname, namespace]
+              group_wait: 30s
+              group_interval: 5m
+              repeat_interval: 12h
+              routes:
+                - matchers: ['alertname=~"Watchdog|InfoInhibitor"']
+                  receiver: "null"
+                - matchers: ['severity="critical"']
+                  receiver: mattermost
+                  repeat_interval: 4h
+            receivers:
+              - name: "null"
+              - name: mattermost
+                slack_configs:
+                  - api_url_file: /etc/vm/secrets/alertmanager-mattermost/url
+                    send_resolved: true
+                    username: Alertmanager
+                    title: '{{ if eq .Status "firing" }}:red_circle:{{ else }}:white_check_mark:{{ end }} [{{ .Status | toUpper }}] {{ .CommonLabels.alertname }}'
+                    text: '{{ range .Alerts }}{{ .Annotations.summary }}{{ if .Annotations.description }} - {{ .Annotations.description }}{{ end }}{{ "\n" }}{{ end }}'
 
-        # VMAlert - disabled (no alerting rules yet)
+        # VMAlert evaluates the default rules plus gitops/manifests/homelab-alerts
         vmalert:
-          enabled: false
+          enabled: true
+          spec:
+            selectAllByDefault: true
+            evaluationInterval: 30s
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+
+        # Default rules that only add noise on a small, deliberately over-committed homelab
+        defaultRules:
+          rules:
+            KubeCPUOvercommit:
+              create: false
+            KubeMemoryOvercommit:
+              create: false
+            KubeCPUQuotaOvercommit:
+              create: false
+            KubeMemoryQuotaOvercommit:
+              create: false
+            CPUThrottlingHigh:
+              create: false
 
         # Grafana
         grafana:
