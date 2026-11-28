@@ -171,6 +171,12 @@ spec:
         kubeControllerManager:
           enabled: false
 
+        # The operator runs as a single replica; leader election only lets it crash-loop whenever the
+        # control plane (etcd) is briefly slow. The later flag overrides the chart's hard-coded --leader-elect.
+        victoria-metrics-operator:
+          extraArgs:
+            leader-elect: "false"
+
         # Scrape all ServiceMonitors cluster-wide
         vmagent:
           spec:
