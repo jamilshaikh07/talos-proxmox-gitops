@@ -4,7 +4,7 @@
 
 - Name: talos-proxmox-gitops
 - Branch: master
-- Model: production homelab running live workloads (spinup.in, openclaw, bpl-prod, Mattermost)
+- Model: production homelab running live workloads (spinup.in, bpl-prod, Mattermost)
 
 ## Infrastructure Snapshot (Jul 2026)
 
@@ -32,7 +32,7 @@ make tunnel-stop
 - Layer 3: ArgoCD app-of-apps → 29 apps in `gitops/apps/`
 - Layer 3a: FluxCD side-by-side (metrics-server, select workloads in `gitops/flux/apps/`)
 
-**GitOps rule:** No manual `kubectl apply` on anything in `gitops/`. All changes go git → push → ArgoCD. Exceptions: imperative secrets and openclaw cron SQLite edits.
+**GitOps rule:** No manual `kubectl apply` on anything in `gitops/`. All changes go git → push → ArgoCD. Exceptions: imperative secrets.
 
 ## Live Products on This Cluster
 
@@ -40,27 +40,14 @@ make tunnel-stop
 |---|---|---|
 | spinup.in PaaS | paas-system / paas-deployments / paas-tenant-* | NEVER touch paas-* — self-healing |
 | KubeWise | kubewise | K8s cost advisor, ArgoCD managed |
-| openclaw AI SRE | openclaw | Phase 1–3 cron agent, Mattermost delivery |
 | kagent | kagent | Cluster-native AI agents (k8s/helm/cilium/promql/grafana), DeepSeek via OpenAI-compatible provider. See [docs/08-kagent-ai-agents.md](./docs/08-kagent-ai-agents.md) |
 | BPL prod | bpl-prod | Production app |
-| Mattermost | mattermost | Team chat, openclaw bot target |
+| Mattermost | mattermost | Team chat |
 | Coder | coder | Self-hosted dev environments (CNPG-backed) |
 
 ## Access Control (added 2026-07-09)
 
 Cloudflare Access (GitHub SSO) gates `kagent.jamilshaikh.in`, `grafana.jamilshaikh.in`, `argocd.jamilshaikh.in` — each a separately scoped Access Application, not a domain wildcard. ArgoCD additionally has native GitHub SSO via Dex (replaces the local admin login). None of the Cloudflare-side config is in git. Full details + a real RBAC subject-matching gotcha: [docs/09-access-control-sso.md](./docs/09-access-control-sso.md).
-
-## openclaw AI SRE (Phase 1–3)
-
-All crons run against Haiku (`anthropic/claude-haiku-4-5-20251001`), post to Mattermost `#devops`.
-
-| Phase | What |
-|---|---|
-| 1 | Monitoring crons: cluster, PaaS, BPL, ArgoCD |
-| 2 | Remediation: auto-delete CrashLoop pods, approval-gated sync/rollout |
-| 3 | Runbook Intelligence: incident correlation, capacity forecasting, postmortems, drain/sync runbooks |
-
-Config lives on PVC (`openclaw.json`). Hot-reload on file change — no pod restart needed for model config.
 
 ## Removed (June 2026 cleanup)
 

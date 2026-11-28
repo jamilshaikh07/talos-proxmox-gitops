@@ -20,7 +20,7 @@ A 3-layer IaC stack (Terraform + Ansible + ArgoCD) on Proxmox running Talos Linu
 | **spinup.in** | [spinup.in](https://spinup.in) | Self-hosted Vercel clone: push to GitHub, get a live URL |
 | **Belapur Premier League** | [belapurpremierleague.com](https://belapurpremierleague.com) | Production sports league site (internally: `bpl-prod` app) |
 | **KubeWise** | [kubewise.jamilshaikh.in](https://kubewise.jamilshaikh.in) | K8s cost & performance advisor ([source](https://github.com/jamilshaikh07/kubewise)) |
-| **Mattermost** | [mattermost.jamilshaikh.in](https://mattermost.jamilshaikh.in) | Self-hosted team comms, openclaw bot delivery target |
+| **Mattermost** | [mattermost.jamilshaikh.in](https://mattermost.jamilshaikh.in) | Self-hosted team comms |
 | **ArgoCD** | [argocd.jamilshaikh.in](https://argocd.jamilshaikh.in) | GitOps controller UI, GitHub SSO |
 | **Grafana** | [grafana.jamilshaikh.in](https://grafana.jamilshaikh.in) | Metrics dashboards |
 | **Uptime Kuma** | [uptime.jamilshaikh.in](https://uptime.jamilshaikh.in) | Service uptime monitoring |
@@ -46,7 +46,6 @@ ArgoCD, Grafana, and KubeWise are gated by Cloudflare Access (GitHub SSO) on top
 | Trivy Operator | In-cluster security scanning |
 | local-path-provisioner | Default StorageClass (`local-path`) |
 | Mattermost | Self-hosted team chat |
-| openclaw | AI SRE agent (see below) |
 | KubeWise | K8s cost advisor |
 | bpl-prod | Belapur Premier League production site |
 | Coder | Self-hosted dev environments |
@@ -57,30 +56,6 @@ ArgoCD, Grafana, and KubeWise are gated by Cloudflare Access (GitHub SSO) on top
 |---|---|
 | Velero | Cluster backups to TrueNAS MinIO via Tailscale proxy |
 | spinup.in PaaS | `paas-system` / `paas-deployments` / `paas-tenant-*`, self-rebuilding, see below |
-
----
-
-## AI SRE: openclaw
-
-The cluster watches itself. openclaw runs as a pod in the `openclaw` namespace, posts to Mattermost `#devops`, and handles both automated remediation and interactive runbooks.
-
-**Phase 1, Monitoring:** crons every 10-30 min watching pods, ArgoCD apps, PaaS health, BPL prod
-**Phase 2, Remediation:** auto-deletes Pending/CrashLoop pods, approval-gated ArgoCD sync + rollout restart
-**Phase 3, Runbook Intelligence:** incident correlation, capacity forecasting, automated postmortems, drain/sync/log runbooks, spinup.in PaaS awareness
-
-Model: `deepseek/deepseek-v4-flash` (primary, DeepSeek's OpenAI-compatible endpoint). Full architecture in [`docs/07-openclaw-ai-sre.md`](docs/07-openclaw-ai-sre.md).
-
-**Active crons:**
-
-| Cron | Fires | Behaviour |
-|---|---|---|
-| `critical-alert-check` | every 15m | Auto-deletes CrashLoop pods |
-| `paas-health-check` | every 10m | spinup.in PaaS health, quiet mode, alerts only on degradation |
-| `bpl-health-check` | every 10m | BPL prod health, quiet mode, alerts only on degradation |
-| `argocd-sync-check` | every 30m | ArgoCD drift, approval-gated sync |
-| `incident-correlator` | every 30m | Correlates multi-signal incidents |
-| `cluster-health-check` | every 1h | Pending pod auto-fix + postmortem |
-| `capacity-forecast` | Mon 8am IST | Weekly CPU/memory/PVC risk report |
 
 ---
 
@@ -106,7 +81,7 @@ Model: `deepseek/deepseek-v4-flash` (primary, DeepSeek's OpenAI-compatible endpo
 └──────────────────┘
 ```
 
-**GitOps rule:** All manifest changes go through git, push, ArgoCD. No manual `kubectl apply` on anything in `gitops/`. Exceptions: imperative secrets (never in git) and openclaw cron SQLite edits.
+**GitOps rule:** All manifest changes go through git, push, ArgoCD. No manual `kubectl apply` on anything in `gitops/`. Exceptions: imperative secrets (never in git).
 
 ### Network
 
@@ -229,7 +204,6 @@ Full behind-the-scenes decisions in [`docs/`](docs/):
 | [Observability](docs/04-observability.md) | VictoriaMetrics, Loki, Promtail, Grafana, Uptime Kuma |
 | [Storage & Backups](docs/05-storage-backups.md) | local-path, MinIO, Velero, CNPG barman |
 | [spinup.in PaaS](docs/06-spinup-paas.md) | Self-hosted Vercel clone, architecture, live tenant workloads |
-| [openclaw AI SRE](docs/07-openclaw-ai-sre.md) | AI SRE agent, cron architecture, Phase 1-3, model chain |
 | [kagent AI Agents](docs/08-kagent-ai-agents.md) | Cluster-native AI agents (currently disabled, see doc for why) |
 | [Access Control & SSO](docs/09-access-control-sso.md) | Cloudflare Access, ArgoCD Dex GitHub SSO |
 

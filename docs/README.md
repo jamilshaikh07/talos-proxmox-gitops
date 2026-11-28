@@ -13,7 +13,6 @@ Not a tutorial — a running record of what was built, why it was built that way
 | [Observability](./04-observability.md) | Victoria Metrics, Loki, Promtail, Grafana, Uptime Kuma |
 | [Storage & Backups](./05-storage-backups.md) | local-path, MinIO, Velero, CNPG barman — the full backup chain |
 | [spinup.in PaaS](./06-spinup-paas.md) | Self-hosted Vercel clone — architecture, live tenant workloads |
-| [openclaw AI SRE](./07-openclaw-ai-sre.md) | AI SRE agent — Phase 1–3, Haiku model chain, Mattermost delivery, cron architecture |
 | [kagent AI Agents](./08-kagent-ai-agents.md) | Cluster-native AI agent framework — trimmed agent set, DeepSeek provider, Grafana MCP fixes |
 | [Access Control & SSO](./09-access-control-sso.md) | Cloudflare Access (kagent/grafana/argocd), ArgoCD Dex GitHub SSO, RBAC subject-matching gotcha |
 

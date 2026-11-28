@@ -136,7 +136,7 @@ GitHub Actions workflow at `.github/workflows/deploy-homelab.yml` — manual dis
 type(scope): description
 ```
 
-Examples: `fix(cloudflared): re-enable probes`, `feat(openclaw): add remediation cron`, `chore(helm): critical upgrades`. Main branch is `master`.
+Examples: `fix(cloudflared): re-enable probes`, `feat(monitoring): add traffic dashboard`, `chore(helm): critical upgrades`. Main branch is `master`.
 
 ## spinup.in — Hosted PaaS (DO NOT TOUCH)
 
@@ -166,7 +166,7 @@ edit file in gitops/ → git commit → git push → ArgoCD auto-syncs
 
 This applies to: RBAC, manifests, ArgoCD apps, ingress routes, everything. Manual applies create drift that ArgoCD will revert on next sync, or worse, silently diverge from git truth.
 
-The only exceptions are **imperative secrets** (never in git) and **openclaw cron jobs** (stored in SQLite on PVC, edited via `openclaw cron edit`).
+The only exception is **imperative secrets** (never in git).
 
 ## Important Notes
 
