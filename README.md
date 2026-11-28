@@ -2,7 +2,7 @@
 
 > **Production homelab running real workloads, GitOps-managed, AI SRE-monitored.**
 
-A 3-layer IaC stack (Terraform + Ansible + ArgoCD) on Proxmox running Talos Linux Kubernetes. This isn't a demo: it hosts live products, including [spinup.in](https://spinup.in) (self-hosted PaaS), [belapurpremierleague.com](https://belapurpremierleague.com) (production sports league site), [KubeWise](https://github.com/jamilshaikh07/kubewise) (K8s cost advisor), openclaw AI SRE, and Mattermost for team comms.
+A 3-layer IaC stack (Terraform + Ansible + ArgoCD) on Proxmox running Talos Linux Kubernetes. This isn't a demo: it hosts live products, including [spinup.in](https://spinup.in) (self-hosted PaaS), [belapurpremierleague.com](https://belapurpremierleague.com) (production sports league site), [KubeWise](https://github.com/jamilshaikh07/kubewise) (K8s cost advisor), and Mattermost for team comms.
 
 [![Talos](https://img.shields.io/badge/Talos-v1.12.6-blue.svg)](https://www.talos.dev/)
 [![Kubernetes](https://img.shields.io/badge/Kubernetes-v1.34.1-green.svg)](https://kubernetes.io/)
