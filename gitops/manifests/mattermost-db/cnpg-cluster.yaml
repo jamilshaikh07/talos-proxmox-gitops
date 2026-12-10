@@ -29,24 +29,18 @@ spec:
     limits:
       cpu: 500m
       memory: 512Mi
-  backup:
-    retentionPolicy: 30d
-    barmanObjectStore:
-      destinationPath: s3://bpl-db-backups/mattermost-db/
-      endpointURL: http://192.168.60.2:9900
-      s3Credentials:
-        accessKeyId: { name: db-backup-s3, key: ACCESS_KEY_ID }
-        secretAccessKey: { name: db-backup-s3, key: ACCESS_SECRET_KEY }
-      data: { compression: gzip }
-      wal: { compression: gzip, maxParallel: 2 }
----
-apiVersion: postgresql.cnpg.io/v1
-kind: ScheduledBackup
-metadata:
-  name: mattermost-db-nightly
-  namespace: mattermost
-spec:
-  backupOwnerReference: self
-  cluster: { name: mattermost-db }
-  method: barmanObjectStore
-  schedule: "0 45 2 * * *"
+  # Backups and WAL archiving are DISABLED while the TrueNAS MinIO target (10.20.0.45:9900)
+  # is offline: failed archiving made WAL pile up (33 GB) and filled the worker disk.
+  # Restore by reverting the commit that added this comment, once TrueNAS is back.
+  # backup:
+  #   retentionPolicy: 30d
+  #   barmanObjectStore:
+  #     destinationPath: s3://bpl-db-backups/mattermost-db/
+  #     endpointURL: http://192.168.60.2:9900
+  #     s3Credentials:
+  #       accessKeyId: { name: db-backup-s3, key: ACCESS_KEY_ID }
+  #       secretAccessKey: { name: db-backup-s3, key: ACCESS_SECRET_KEY }
+  #     data: { compression: gzip }
+  #     wal: { compression: gzip, maxParallel: 2 }
+# ScheduledBackup mattermost-db-nightly removed for the same reason (see above):
+#   schedule "0 45 2 * * *", method barmanObjectStore, backupOwnerReference self.
