@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dashboard-html
+  namespace: dashboard
+data:
+  index.html: |
+    <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Links</title><style>body{font:16px system-ui;max-width:640px;margin:3rem auto;padding:0 1rem;background:#111;color:#eee}h2{font-size:.8rem;text-transform:uppercase;color:#888;margin:2rem 0 .5rem}a{display:block;padding:.6rem .8rem;margin:.25rem 0;background:#1c1c1c;border-radius:6px;color:#8ab4ff;text-decoration:none}a:hover{background:#262626}</style><h1>Jamil's links</h1><h2>Products</h2><a href="https://belapurpremierleague.com">Belapur Premier League</a><a href="https://spinup.in">Spinup</a><a href="https://anvil.jamilshaikh.in">Anvil</a><a href="https://iqama.space">Iqama</a><a href="https://chemdesk.in">ChemDesk</a><a href="https://urbanequestrian.in">Urban Equestrian</a><h2>Infra</h2><a href="https://grafana.jamilshaikh.in">Grafana</a><a href="https://argocd.jamilshaikh.in">Argo CD</a><a href="https://kubewise.jamilshaikh.in">KubeWise</a><a href="https://uptime.jamilshaikh.in/status/status">Uptime Kuma status</a><h2>Tools</h2><a href="https://jamil-lab.slack.com">Slack (jamil-lab)</a>
