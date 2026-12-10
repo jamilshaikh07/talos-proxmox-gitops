@@ -5,4 +5,74 @@ metadata:
   namespace: dashboard
 data:
   index.html: |
-    <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Links</title><style>body{font:16px system-ui;max-width:640px;margin:3rem auto;padding:0 1rem;background:#111;color:#eee}h2{font-size:.8rem;text-transform:uppercase;color:#888;margin:2rem 0 .5rem}a{display:block;padding:.6rem .8rem;margin:.25rem 0;background:#1c1c1c;border-radius:6px;color:#8ab4ff;text-decoration:none}a:hover{background:#262626}</style><h1>Jamil's links</h1><h2>Products</h2><a href="https://belapurpremierleague.com">Belapur Premier League</a><a href="https://spinup.in">Spinup</a><a href="https://anvil.jamilshaikh.in">Anvil</a><a href="https://iqama.space">Iqama</a><a href="https://chemdesk.in">ChemDesk</a><a href="https://urbanequestrian.in">Urban Equestrian</a><h2>Infra</h2><a href="https://grafana.jamilshaikh.in">Grafana</a><a href="https://argocd.jamilshaikh.in">Argo CD</a><a href="https://kubewise.jamilshaikh.in">KubeWise</a><a href="https://uptime.jamilshaikh.in/status/status">Uptime Kuma status</a><h2>Tools</h2><a href="https://jamil-lab.slack.com">Slack (jamil-lab)</a>
+    <!doctype html>
+    <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Jamil · Dashboard</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%236366f1'/><text x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'>J</text></svg>">
+    <style>
+    :root{--bg:#07080d;--card:rgba(255,255,255,.045);--bd:rgba(255,255,255,.09);--tx:#e8eaf2;--mut:#7d8398}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;font:15px/1.4 Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--tx);background:var(--bg);
+     background-image:radial-gradient(60rem 40rem at 10% -10%,rgba(99,102,241,.22),transparent 60%),radial-gradient(50rem 35rem at 100% 0,rgba(236,72,153,.14),transparent 60%),radial-gradient(45rem 30rem at 50% 110%,rgba(20,184,166,.12),transparent 60%);background-attachment:fixed}
+    main{max-width:1080px;margin:0 auto;padding:3rem 1.25rem 4rem}
+    header{display:flex;flex-wrap:wrap;gap:1.5rem;justify-content:space-between;align-items:flex-end;margin-bottom:2rem}
+    h1{margin:0;font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.03em;font-weight:700}
+    h1 span{background:linear-gradient(90deg,#818cf8,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .sub{color:var(--mut);margin-top:.35rem}
+    .clock{text-align:right}
+    .clock b{display:block;font-size:2.2rem;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+    .clock small{color:var(--mut)}
+    .search{position:relative;margin-bottom:2.2rem}
+    .search input{width:100%;padding:.95rem 3.2rem .95rem 1.1rem;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:14px;outline:none;backdrop-filter:blur(14px);transition:.2s}
+    .search input:focus{border-color:#818cf8;box-shadow:0 0 0 4px rgba(129,140,248,.18)}
+    .search kbd{position:absolute;right:.9rem;top:50%;transform:translateY(-50%);font:12px monospace;color:var(--mut);border:1px solid var(--bd);border-radius:6px;padding:.1rem .45rem}
+    section{margin-bottom:2rem}
+    h2{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:0 0 .8rem .2rem;font-weight:600}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.8rem}
+    a.card{--c:#818cf8;display:flex;align-items:center;gap:.85rem;padding:.9rem 1rem;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--bd);border-radius:14px;backdrop-filter:blur(14px);transition:transform .18s,border-color .18s,box-shadow .18s,background .18s}
+    a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:var(--c);background:rgba(255,255,255,.07);box-shadow:0 10px 30px -10px var(--c);outline:none}
+    .ic{flex:none;width:2.6rem;height:2.6rem;display:grid;place-items:center;font-size:1.3rem;border-radius:11px;background:color-mix(in srgb,var(--c) 20%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}
+    .t{min-width:0}.t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .t small{color:var(--mut);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+    .hide{display:none!important}
+    footer{text-align:center;color:var(--mut);font-size:.8rem;margin-top:3rem}
+    </style>
+    <main>
+    <header>
+     <div><h1><span id="g">Hello</span>, Jamil</h1><div class="sub">Homelab · Talos on Proxmox · GitOps</div></div>
+     <div class="clock"><b id="t">--:--</b><small id="d"></small></div>
+    </header>
+    <div class="search"><input id="q" placeholder="Search links…" autocomplete="off" autofocus><kbd>/</kbd></div>
+    <div id="app"></div>
+    <footer>Protected by Cloudflare Access · served from the cluster via ArgoCD</footer>
+    </main>
+    <script>
+    const D=[
+    ["Products",[
+    ["🏏","Belapur Premier League","https://belapurpremierleague.com","#f59e0b"],
+    ["🚀","Spinup","https://spinup.in","#6366f1"],
+    ["⚒️","Anvil","https://anvil.jamilshaikh.in","#ef4444"],
+    ["🕌","Iqama","https://iqama.space","#14b8a6"],
+    ["🧪","ChemDesk","https://chemdesk.in","#22c55e"],
+    ["🐎","Urban Equestrian","https://urbanequestrian.in","#a855f7"]]],
+    ["Infrastructure",[
+    ["📊","Grafana","https://grafana.jamilshaikh.in","#f97316"],
+    ["🐙","Argo CD","https://argocd.jamilshaikh.in","#38bdf8"],
+    ["💸","KubeWise","https://kubewise.jamilshaikh.in","#10b981"],
+    ["📡","Uptime Kuma","https://uptime.jamilshaikh.in","#4ade80"],
+    ["🟢","Status page","https://uptime.jamilshaikh.in/status/status","#84cc16"]]],
+    ["Tools",[
+    ["💬","Slack · jamil-lab","https://jamil-lab.slack.com","#ec4899"]]]];
+    const h=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    app.innerHTML=D.map(([n,l])=>`<section><h2>${n}</h2><div class="grid">${l.map(([i,t,u,c])=>`<a class="card" href="${u}" style="--c:${c}" data-s="${h((t+" "+u).toLowerCase())}"><span class="ic">${i}</span><span class="t"><b>${h(t)}</b><small>${h(new URL(u).host+new URL(u).pathname.replace(/\/$/,""))}</small></span></a>`).join("")}</div></section>`).join("");
+    const cards=[...document.querySelectorAll(".card")];
+    function f(){const v=q.value.trim().toLowerCase();let first;cards.forEach(c=>{const m=c.dataset.s.includes(v);c.classList.toggle("hide",!m);if(m&&!first)first=c});
+     document.querySelectorAll("section").forEach(s=>s.classList.toggle("hide",!s.querySelector(".card:not(.hide)")));return first}
+    q.oninput=f;
+    q.onkeydown=e=>{if(e.key==="Enter"){const c=f();if(c)location=c.href}if(e.key==="Escape"){q.value="";f();q.blur()}};
+    addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==q){e.preventDefault();q.focus()}});
+    function tick(){const n=new Date(),H=n.getHours();g.textContent=H<5?"Good night":H<12?"Good morning":H<18?"Good afternoon":"Good evening";
+     t.textContent=n.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});d.textContent=n.toLocaleDateString([],{weekday:"long",day:"numeric",month:"long"})}
+    tick();setInterval(tick,15000);
+    </script>
+    </html>
