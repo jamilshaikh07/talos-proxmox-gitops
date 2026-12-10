@@ -52,3 +52,7 @@ This is exactly what caused an `ERR_TOO_MANY_REDIRECTS` outage earlier the same 
 ## Extending this pattern
 
 Same three-call recipe for any other public host: create a scoped Cloudflare Access Application → attach the existing GitHub IdP → add a `login_method` + `email` policy. Coder and Mattermost are the remaining public `*.jamilshaikh.in` hosts without this layer, as of 2026-07-09.
+
+## dashboard.jamilshaikh.in (added 2026-12-10)
+
+Static links page (`gitops/manifests/dashboard/`, nginx + ConfigMap). Gated by a scoped Cloudflare Access app `dashboard.jamilshaikh.in` with policy `allow-jamil-dashboard` (Allow, Emails = `jamilshaikh07@gmail.com`; any enabled IdP, so email OTP/GitHub both work). Created in the Cloudflare dashboard, not in git.
