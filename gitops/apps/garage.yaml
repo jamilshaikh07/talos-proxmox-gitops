@@ -1,0 +1,55 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: garage
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  destination:
+    namespace: garage
+    server: https://kubernetes.default.svc
+  project: default
+  source:
+    chart: garage
+    repoURL: https://garagehq.deuxfleurs.fr/_helm
+    targetRevision: 0.10.7
+    helm:
+      values: |
+        # Garage: single-node S3 store (replaces MinIO, whose quay.io images are no longer pullable).
+        # Used as the CNPG barman backup target. Homelab: NOT replicated.
+        # Secret `garage-rpc` (key rpcSecret) is created by hand, not in git:
+        #   kubectl -n garage create secret generic garage-rpc --from-literal=rpcSecret=$(openssl rand -hex 32)
+        # Buckets and keys are created with `kubectl -n garage exec garage-0 -- /garage ...`.
+        garage:
+          singleNode: true
+          replicationFactor: "1"
+          existingRpcSecret: garage-rpc
+          s3:
+            api:
+              region: garage
+        deployment:
+          replicaCount: 1
+        persistence:
+          meta:
+            storageClass: local-path
+            size: 1Gi
+          data:
+            storageClass: local-path
+            size: 20Gi
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
