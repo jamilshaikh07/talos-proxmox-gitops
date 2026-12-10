@@ -38,8 +38,8 @@ ArgoCD, Grafana, and KubeWise are gated by Cloudflare Access (GitHub SSO) on top
 | external-dns + Cloudflared | Cloudflare DNS automation + Zero Trust tunnel |
 | CloudNativePG | PostgreSQL operator (paas-db) |
 | VictoriaMetrics + Grafana | Metrics stack |
-| Loki + Promtail | Log aggregation to MinIO |
-| MinIO | S3-compatible object storage (logs, backups) |
+| Loki + Promtail | Log aggregation (local volume) |
+| Garage | S3-compatible object storage (CNPG backups, registry) |
 | Uptime Kuma | Service uptime monitoring |
 | Trivy Operator | In-cluster security scanning |
 | local-path-provisioner | Default StorageClass (`local-path`) |
@@ -198,7 +198,7 @@ Full behind-the-scenes decisions in [`docs/`](docs/):
 | [GitOps Layer](docs/02-gitops-layer.md) | ArgoCD + FluxCD side-by-side, app-of-apps pattern |
 | [Networking](docs/03-networking.md) | OPNsense, MetalLB, Traefik, Cloudflare tunnel, external-dns |
 | [Observability](docs/04-observability.md) | VictoriaMetrics, Loki, Promtail, Grafana, Uptime Kuma |
-| [Storage & Backups](docs/05-storage-backups.md) | local-path, MinIO, Velero, CNPG barman |
+| [Storage & Backups](docs/05-storage-backups.md) | local-path, Garage, Velero, CNPG barman |
 | [spinup.in PaaS](docs/06-spinup-paas.md) | Self-hosted Vercel clone, architecture, live tenant workloads |
 | [kagent AI Agents](docs/08-kagent-ai-agents.md) | Cluster-native AI agents (currently disabled, see doc for why) |
 | [Access Control & SSO](docs/09-access-control-sso.md) | Cloudflare Access, ArgoCD Dex GitHub SSO |
