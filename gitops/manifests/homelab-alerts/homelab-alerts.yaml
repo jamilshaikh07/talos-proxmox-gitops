@@ -12,11 +12,28 @@ spec:
           for: 3m
           labels: { severity: critical }
           annotations: { summary: "Node {{ $labels.node }} is not Ready" }
+        # kubelet starts evicting pods at ~15% free, so warn well before that (a 15% alert never fired
+        # before the Dec 2026 DiskPressure incident).
         - alert: NodeDiskLow
-          expr: 100 * node_filesystem_avail_bytes{fstype=~"xfs|ext4",mountpoint="/var"} / node_filesystem_size_bytes{fstype=~"xfs|ext4",mountpoint="/var"} < 15
+          expr: 100 * node_filesystem_avail_bytes{fstype=~"xfs|ext4",mountpoint="/var"} / node_filesystem_size_bytes{fstype=~"xfs|ext4",mountpoint="/var"} < 30
           for: 10m
           labels: { severity: warning }
-          annotations: { summary: "Node {{ $labels.instance }} has under 15% disk free on /var ({{ $value | printf \"%.0f\" }}%)" }
+          annotations: { summary: "Node {{ $labels.instance }} has under 30% disk free on /var ({{ $value | printf \"%.0f\" }}%)" }
+        - alert: NodeDiskCritical
+          expr: 100 * node_filesystem_avail_bytes{fstype=~"xfs|ext4",mountpoint="/var"} / node_filesystem_size_bytes{fstype=~"xfs|ext4",mountpoint="/var"} < 20
+          for: 5m
+          labels: { severity: critical }
+          annotations: { summary: "Node {{ $labels.instance }} has under 20% disk free on /var ({{ $value | printf \"%.0f\" }}%)", description: "Pods get evicted near 15%. Check local-path volumes (du /var/local-path-storage) and CNPG WAL archiving." }
+        - alert: NodeDiskFillingUp
+          expr: predict_linear(node_filesystem_avail_bytes{fstype=~"xfs|ext4",mountpoint="/var"}[6h], 7 * 24 * 3600) < 0
+          for: 1h
+          labels: { severity: warning }
+          annotations: { summary: "Node {{ $labels.instance }} /var is on track to fill within 7 days" }
+        - alert: NodeDiskPressure
+          expr: kube_node_status_condition{condition="DiskPressure",status="true"} == 1
+          for: 1m
+          labels: { severity: critical }
+          annotations: { summary: "Node {{ $labels.node }} reports DiskPressure, pods are being evicted" }
         - alert: NodeMemoryLow
           expr: 100 * node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 8
           for: 10m
