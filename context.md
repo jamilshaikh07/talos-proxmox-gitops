@@ -4,7 +4,7 @@
 
 - Name: talos-proxmox-gitops
 - Branch: master
-- Model: production homelab running live workloads (spinup.in, bpl-prod, Mattermost)
+- Model: production homelab running live workloads (spinup.in, bpl-prod)
 
 ## Infrastructure Snapshot (Jul 2026)
 
@@ -42,7 +42,6 @@ make tunnel-stop
 | KubeWise | kubewise | K8s cost advisor, ArgoCD managed |
 | kagent | kagent | Cluster-native AI agents (k8s/helm/cilium/promql/grafana), DeepSeek via OpenAI-compatible provider. See [docs/08-kagent-ai-agents.md](./docs/08-kagent-ai-agents.md) |
 | BPL prod | bpl-prod | Production app |
-| Mattermost | mattermost | Team chat |
 | Coder | coder | Self-hosted dev environments (CNPG-backed) |
 
 ## Access Control (added 2026-07-09)
