@@ -12,84 +12,99 @@ spec:
     namespace: minio-system
     server: https://kubernetes.default.svc
   project: default
-  source:
-    chart: minio
-    repoURL: https://charts.min.io
-    targetRevision: 5.3.0
-    helm:
-      values: |
-        # MinIO — S3-compatible object storage. Backs three consumers:
-        #   1. CNPG Barman backups (the original reason this was added).
-        #   2. The paas container registry (registry.paas-system.svc)
-        #      via its s3aws storage driver — every successful kaniko
-        #      build writes its image blobs here before the runtime
-        #      pulls them.
-        #   3. Mattermost file storage (profile pictures, attachments).
-        # Homelab test environment — NOT production-grade.
+  sources:
+    - chart: minio
+      repoURL: https://charts.min.io
+      targetRevision: 5.3.0
+      helm:
+        values: |
+          # MinIO — S3-compatible object storage. Backs three consumers:
+          #   1. CNPG Barman backups (the original reason this was added).
+          #   2. The paas container registry (registry.paas-system.svc)
+          #      via its s3aws storage driver — every successful kaniko
+          #      build writes its image blobs here before the runtime
+          #      pulls them.
+          #   3. Mattermost file storage (profile pictures, attachments).
+          # Homelab test environment — NOT production-grade.
 
-        mode: standalone
-        replicas: 1
+          mode: standalone
+          replicas: 1
 
-        persistence:
-          enabled: true
-          storageClass: "local-path"
-          size: 20Gi
+          persistence:
+            enabled: true
+            storageClass: "local-path"
+            size: 20Gi
 
-        # Memory sized for the registry-blob-push workload, not for
-        # MinIO's idle steady-state. A single kaniko push of a Node-
-        # heavy image (react + node_modules ≈ 200 MB compressed) can
-        # spike RSS past 512Mi while MinIO buffers the multipart
-        # upload from the registry; the previous 512Mi cap was
-        # producing chronic OOMKills (exit 137) mid-push, surfacing
-        # to users as "UNAVAILABLE: service unavailable" / "UNKNOWN:
-        # unknown error; DriverName:s3aws" from the registry. 2Gi
-        # gives ~4x headroom for the worst burst we've seen; the
-        # worker has another ~7Gi free if we ever need to raise it.
-        resources:
-          requests:
-            cpu: 100m
-            memory: 512Mi
-          limits:
-            cpu: 500m
-            memory: 2Gi
+          # Memory sized for the registry-blob-push workload, not for
+          # MinIO's idle steady-state. A single kaniko push of a Node-
+          # heavy image (react + node_modules ≈ 200 MB compressed) can
+          # spike RSS past 512Mi while MinIO buffers the multipart
+          # upload from the registry; the previous 512Mi cap was
+          # producing chronic OOMKills (exit 137) mid-push, surfacing
+          # to users as "UNAVAILABLE: service unavailable" / "UNKNOWN:
+          # unknown error; DriverName:s3aws" from the registry. 2Gi
+          # gives ~4x headroom for the worst burst we've seen; the
+          # worker has another ~7Gi free if we ever need to raise it.
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              cpu: 500m
+              memory: 2Gi
 
-        # MinIO credentials (test environment — plain secret)
-        rootUser: minioadmin
-        rootPassword: minioadmin123
+          # MinIO credentials (test environment — plain secret)
+          rootUser: minioadmin
+          rootPassword: minioadmin123
 
-        # Service configuration
-        service:
-          type: ClusterIP
-          port: 9000
+          # Service configuration
+          service:
+            type: ClusterIP
+            port: 9000
 
-        consoleService:
-          type: ClusterIP
-          port: 9001
+          consoleService:
+            type: ClusterIP
+            port: 9001
 
-        # Create buckets on startup
-        # Dec 2026: upstream pulled quay.io/minio/minio and quay.io/minio/mc (anonymous pulls return 401),
-        # so the cluster could no longer re-pull the image after kubelet image GC. Pinned to the community
-        # build alpine/minio (last upstream release, Oct 2025). The chart's bucket-creating job needs the
-        # mc image, which is gone, so declarative buckets are off; the existing buckets live in the data
-        # volume: cnpg-backups, loki-chunks, loki-ruler (plus an unused "mattermost" bucket).
-        # Long term: replace MinIO with a maintained S3 store.
-        image:
-          repository: docker.io/alpine/minio
-          tag: RELEASE.2025-10-15T17-29-55Z
-        buckets: []
+          # Create buckets on startup
+          # Dec 2026: upstream pulled quay.io/minio/minio and quay.io/minio/mc (anonymous pulls return 401),
+          # so the cluster could no longer re-pull the image after kubelet image GC. Pinned to the community
+          # build alpine/minio (last upstream release, Oct 2025). The chart's bucket-creating job needs the
+          # mc image, which is gone, so declarative buckets are off; the existing buckets live in the data
+          # volume: cnpg-backups, loki-chunks, loki-ruler (plus an unused "mattermost" bucket).
+          # Long term: replace MinIO with a maintained S3 store.
+          image:
+            repository: docker.io/alpine/minio
+            tag: RELEASE.2025-10-15T17-29-55Z
+          buckets: []
+          users: []   # chart default creates a console user via the (now unpullable) mc image job
 
-        # Prometheus metrics
-        metrics:
-          serviceMonitor:
-            enabled: false
+          # Prometheus metrics
+          metrics:
+            serviceMonitor:
+              enabled: false
 
-        # Security context
-        securityContext:
-          enabled: true
-          runAsUser: 1000
-          runAsGroup: 1000
-          fsGroup: 1000
+          # Security context
+          securityContext:
+            enabled: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
 
+          # The community image has no /usr/bin/docker-entrypoint.sh (the chart's command calls it), so a
+          # tiny ConfigMap shim (gitops/manifests/minio-shim) just execs its arguments.
+          extraVolumes:
+            - name: entrypoint-shim
+              configMap:
+                name: minio-entrypoint-shim
+                defaultMode: 0755
+          extraVolumeMounts:
+            - name: entrypoint-shim
+              mountPath: /usr/bin/docker-entrypoint.sh
+              subPath: docker-entrypoint.sh
+    - repoURL: https://github.com/jamilshaikh07/talos-proxmox-gitops
+      targetRevision: HEAD
+      path: gitops/manifests/minio-shim
   syncPolicy:
     automated:
       prune: true
