@@ -67,19 +67,16 @@ spec:
           port: 9001
 
         # Create buckets on startup
-        buckets:
-          - name: cnpg-backups
-            policy: none
-            purge: false
-          - name: loki-chunks
-            policy: none
-            purge: false
-          - name: loki-ruler
-            policy: none
-            purge: false
-          - name: mattermost
-            policy: none
-            purge: false
+        # Dec 2026: upstream pulled quay.io/minio/minio and quay.io/minio/mc (anonymous pulls return 401),
+        # so the cluster could no longer re-pull the image after kubelet image GC. Pinned to the community
+        # build alpine/minio (last upstream release, Oct 2025). The chart's bucket-creating job needs the
+        # mc image, which is gone, so declarative buckets are off; the existing buckets live in the data
+        # volume: cnpg-backups, loki-chunks, loki-ruler (plus an unused "mattermost" bucket).
+        # Long term: replace MinIO with a maintained S3 store.
+        image:
+          repository: docker.io/alpine/minio
+          tag: RELEASE.2025-10-15T17-29-55Z
+        buckets: []
 
         # Prometheus metrics
         metrics:
