@@ -29,7 +29,7 @@ spec:
           existingRpcSecret: garage-rpc
           s3:
             api:
-              region: garage
+              region: us-east-1
         deployment:
           replicaCount: 1
         persistence:
