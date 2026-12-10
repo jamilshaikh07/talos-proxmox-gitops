@@ -12,7 +12,7 @@
 
 ## Why kagent alongside openclaw?
 
-openclaw is the conversational front-end (Mattermost chatbot, cron-based monitoring/remediation). kagent adds structured, per-domain specialist agents with proper tool-call tracing — something openclaw's shell-script crons don't give visibility into. They run side by side, not as a replacement for each other. See [Known Gaps](#known-gaps) below for the (currently manual) bridge between the two.
+**Update Dec 2026: openclaw has been removed (not deployed, not used); the text below is historical.** openclaw was the conversational front-end (Mattermost chatbot, cron-based monitoring/remediation). kagent adds structured, per-domain specialist agents with proper tool-call tracing — something openclaw's shell-script crons don't give visibility into. They run side by side, not as a replacement for each other. See [Known Gaps](#known-gaps) below for the (currently manual) bridge between the two.
 
 ## Architecture Decisions
 
