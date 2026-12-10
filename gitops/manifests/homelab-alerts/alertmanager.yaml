@@ -1,5 +1,5 @@
-# Alertmanager -> Mattermost (Slack-compatible incoming webhook). The webhook URL lives in the imperative
-# secret `alertmanager-mattermost` (key `url`), mounted at /etc/vm/secrets/alertmanager-mattermost/url.
+# Alertmanager -> Slack (incoming webhook, #all-homelab in jamil-lab). The webhook URL lives in the imperative
+# secret `alertmanager-slack` (key `url`), mounted at /etc/vm/secrets/alertmanager-slack/url.
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMAlertmanager
 metadata:
@@ -8,13 +8,13 @@ metadata:
 spec:
   replicaCount: 1
   secrets:
-    - alertmanager-mattermost
+    - alertmanager-slack
   resources:
     requests: { cpu: 10m, memory: 32Mi }
     limits: { memory: 128Mi }
   configRawYaml: |
     route:
-      receiver: mattermost
+      receiver: slack
       group_by: [alertname, namespace]
       group_wait: 30s
       group_interval: 5m
@@ -29,13 +29,13 @@ spec:
         - matchers: ['alertname="KubeJobFailed"', 'namespace="trivy-system"']
           receiver: "null"
         - matchers: ['severity="critical"']
-          receiver: mattermost
+          receiver: slack
           repeat_interval: 4h
     receivers:
       - name: "null"
-      - name: mattermost
+      - name: slack
         slack_configs:
-          - api_url_file: /etc/vm/secrets/alertmanager-mattermost/url
+          - api_url_file: /etc/vm/secrets/alertmanager-slack/url
             send_resolved: true
             username: Alertmanager
             title: '{{ if eq .Status "firing" }}:red_circle:{{ else }}:white_check_mark:{{ end }} [{{ .Status | toUpper }}] {{ .CommonLabels.alertname }}'
