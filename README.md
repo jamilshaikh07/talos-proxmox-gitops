@@ -23,7 +23,6 @@ A 3-layer IaC stack (Terraform + Ansible + ArgoCD) on Proxmox running Talos Linu
 | **ArgoCD** | [argocd.jamilshaikh.in](https://argocd.jamilshaikh.in) | GitOps controller UI, GitHub SSO |
 | **Grafana** | [grafana.jamilshaikh.in](https://grafana.jamilshaikh.in) | Metrics dashboards |
 | **Uptime Kuma** | [uptime.jamilshaikh.in](https://uptime.jamilshaikh.in) | Service uptime monitoring |
-| **Coder** | [code.jamilshaikh.in](https://code.jamilshaikh.in) | Self-hosted dev environments |
 
 ArgoCD, Grafana, and KubeWise are gated by Cloudflare Access (GitHub SSO) on top of their own auth (where they have any).
 
@@ -37,7 +36,7 @@ ArgoCD, Grafana, and KubeWise are gated by Cloudflare Access (GitHub SSO) on top
 | cert-manager + trust-manager | Internal CA + TLS automation |
 | CoreDNS k8s-gateway | Internal DNS (`*.lab.jamilshaikh.in`) |
 | external-dns + Cloudflared | Cloudflare DNS automation + Zero Trust tunnel |
-| CloudNativePG | PostgreSQL operator (paas-db, coder-db) |
+| CloudNativePG | PostgreSQL operator (paas-db) |
 | VictoriaMetrics + Grafana | Metrics stack |
 | Loki + Promtail | Log aggregation to MinIO |
 | MinIO | S3-compatible object storage (logs, backups) |
@@ -46,7 +45,6 @@ ArgoCD, Grafana, and KubeWise are gated by Cloudflare Access (GitHub SSO) on top
 | local-path-provisioner | Default StorageClass (`local-path`) |
 | KubeWise | K8s cost advisor |
 | bpl-prod | Belapur Premier League production site |
-| Coder | Self-hosted dev environments |
 
 ### Out-of-band (not in ArgoCD)
 
